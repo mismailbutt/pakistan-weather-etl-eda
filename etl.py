@@ -2,6 +2,8 @@ import sqlite3
 import time
 import requests
 import pandas as pd
+import os
+from dotenv import load_dotenv
 from pydantic import BaseModel, field_validator, ValidationError
 from typing import Optional
 
@@ -13,8 +15,9 @@ CITIES = {
     "Quetta": (30.18, 66.99),
 }
 
-WEATHER_URL = "https://archive-api.open-meteo.com/v1/archive"
-AIR_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
+load_dotenv()
+WEATHER_URL = os.environ["WEATHER_URL"]
+AIR_URL = os.environ["AIR_URL"]
 
 
 # ---------- Pydantic: checks one row ----------
@@ -83,7 +86,7 @@ def transform(df):
     for row in df.to_dict("records"):
         row = {k: (None if pd.isna(v) else v) for k, v in row.items()}
         try:
-            good.append(Reading.model_validate(row).model_dump())   # Pydantic check  # Pydantic check
+            good.append(Reading.model_validate(row).model_dump())   # Pydantic check
         except ValidationError:
             bad += 1
     print(f"  valid rows: {len(good)}, rejected rows: {bad}")
@@ -104,6 +107,7 @@ def load(df):
     conn = sqlite3.connect("weather.db")
     df.to_sql("readings", conn, if_exists="replace", index=False)
     conn.close()
+    df.to_csv("weather.csv", index=False)
 
 
 if __name__ == "__main__":

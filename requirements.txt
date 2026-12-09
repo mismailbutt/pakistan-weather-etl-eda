@@ -1,1 +1,8 @@
+requests
+pandas
+pydantic
+matplotlib
+seaborn
 flask
+jupyter
+python-dotenv
