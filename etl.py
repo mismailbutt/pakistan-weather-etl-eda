@@ -3,6 +3,7 @@ import time
 import requests
 import pandas as pd
 import os
+import live
 from dotenv import load_dotenv
 from pydantic import BaseModel, field_validator, ValidationError
 from typing import Optional
@@ -82,6 +83,7 @@ def extract(city, lat, lon):
 
 # ---------- TRANSFORM ----------
 def transform(df):
+    print("  missing values before cleaning:", int(df.isna().sum().sum()))
     good, bad = [], 0
     for row in df.to_dict("records"):
         row = {k: (None if pd.isna(v) else v) for k, v in row.items()}
@@ -119,3 +121,11 @@ if __name__ == "__main__":
     final = pd.concat(all_data)
     load(final)
     print("Done! Rows saved:", len(final))
+
+    # OpenWeather (key in .env): API -> Pydantic -> pandas -> live.csv
+    try:
+        new = live.fetch(CITIES)
+        if not new.empty:
+            print("Live rows stored:", live.save(new))
+    except RuntimeError as e:
+        print("Live data skipped:", e)

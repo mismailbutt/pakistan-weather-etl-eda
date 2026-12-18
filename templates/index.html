@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pakistan Weather and Air Quality</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Sora,sans-serif;background:#eef4f5;color:#12313a}
+header{background:linear-gradient(120deg,#08343f,#00798c);color:#fff;padding:28px max(16px,calc(50% - 540px)) 0}
+h1{margin:0 0 6px;font-size:1.9rem}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:18px}
+nav a{color:#fff;text-decoration:none;padding:11px 16px;border-radius:10px 10px 0 0;white-space:nowrap}
+nav a.on{background:#eef4f5;color:#08343f;font-weight:600}
+main{max-width:1112px;margin:auto;padding:20px 16px}
+form{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+select,input,button{font:inherit;padding:10px 12px;border:1px solid #9bbcc3;border-radius:8px;background:#fff}
+button{background:#00798c;color:#fff;border-color:#00798c;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:14px}
+.box{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;overflow-x:auto}
+.box b{display:block;font-size:1.35rem;margin-top:4px}
+img{width:100%;display:block}
+.aqi{color:#fff;border-radius:16px;padding:20px;margin-bottom:16px}
+.aqi strong{font-size:3rem;margin-right:12px}
+.scale{height:10px;border-radius:5px;margin-top:12px;position:relative;border:2px solid #fff;background:linear-gradient(90deg,#2e8b57,#b58900,#d9730d,#c0392b,#7d3c98,#7b1f2b)}
+.scale i{position:absolute;top:-6px;width:6px;height:18px;background:#fff;border:1px solid #000;transform:translateX(-50%)}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px;text-align:right;border-bottom:1px solid #dde9eb}
+td:first-child,th:first-child{text-align:left}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pakistan Weather and Air Quality</h1>
+  <div>Five cities, hourly data from January 2024 to December 2025</div>
+  <nav>{% for key, label in tabs.items() %}<a class="{{ 'on' if key == tab }}" href="?tab={{ key }}&city={{ city }}&date={{ date }}">{{ label }}</a>{% endfor %}</nav>
+</header>
+<main>
+{% if tab in ['day', 'trends', 'relation', 'live'] %}
+<form>
+  <input type="hidden" name="tab" value="{{ tab }}">
+  {% if tab != 'trends' %}
+  <select name="city" aria-label="City">
+    {% if tab == 'relation' %}<option {{ 'selected' if city == 'All' }}>All</option>{% endif %}
+    {% for c in cities %}<option {{ 'selected' if c == city }}>{{ c }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  {% if tab == 'day' %}<input type="date" name="date" value="{{ date }}" min="2024-01-01" max="2025-12-31" aria-label="Date">{% endif %}
+  {% if tab == 'trends' %}<select name="metric" aria-label="Measurement">{% for k, v in metrics.items() %}<option value="{{ k }}" {{ 'selected' if k == metric }}>{{ v }}</option>{% endfor %}</select>{% endif %}
+  <button>Show</button>
+</form>
+{% endif %}
+
+{% if tab == 'day' %}
+  {% if cards %}
+  <div class="aqi" style="background:{{ color }}">
+    <div>Air quality in {{ city }} on {{ date }}</div>
+    <strong>{{ aqi }}</strong>{{ level }}
+    <div class="scale"><i style="left:{{ marker }}%"></i></div>
+  </div>
+  <div class="grid">{% for label, value in cards %}<div class="box">{{ label }}<b>{{ value }}</b></div>{% endfor %}</div>
+  {% for c in charts %}<div class="box"><img src="data:image/png;base64,{{ c }}" alt="Hourly chart"></div>{% endfor %}
+  <details class="box"><summary>Show hourly table</summary>
+    <table><tr><th>Time</th><th>Temp</th><th>Humidity</th><th>Rain</th><th>Wind</th><th>PM2.5</th><th>AQI</th></tr>
+    {% for r in rows %}<tr><td>{{ r[0][11:] }}</td>{% for x in r[1:] %}<td>{{ x|round(1) }}</td>{% endfor %}</tr>{% endfor %}</table>
+  </details>
+  {% else %}<p>No data for this date. Pick a date between 1 January 2024 and 31 December 2025.</p>{% endif %}
+{% elif tab == 'quality' %}
+  <div class="box">Rows after cleaning<b>{{ total }}</b></div>
+  <div class="box"><table><tr><th>Measurement</th><th>Missing</th><th>Outliers (IQR)</th><th>Min</th><th>Max</th></tr>
+  {% for r in table %}<tr>{% for x in r %}<td>{{ x }}</td>{% endfor %}</tr>{% endfor %}</table></div>
+  <div class="box"><img src="data:image/png;base64,{{ charts[0] }}" alt="PM2.5 boxplot by city"></div>
+{% elif tab == 'live' %}
+  {% if reading %}<div class="grid">{% for k, v in reading.items() %}<div class="box">{{ metrics.get(k, k|capitalize) }}<b>{{ v }}</b></div>{% endfor %}</div><p>Source: OpenWeather, checked with Pydantic.</p>
+  {% else %}<p>{{ error }}</p>{% endif %}
+{% else %}
+  <div class="{{ 'two' if tab != 'trends' }}">{% for c in charts %}<div class="box"><img src="data:image/png;base64,{{ c }}" alt="{{ tabs[tab] }} chart"></div>{% endfor %}</div>
+{% endif %}
+</main>
+</body>
+</html>
