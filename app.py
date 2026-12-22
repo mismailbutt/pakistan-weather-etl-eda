@@ -1,6 +1,6 @@
 import base64, io, os, sqlite3
 from functools import lru_cache
-
+    
 import matplotlib
 matplotlib.use("Agg")
 from matplotlib.figure import Figure
