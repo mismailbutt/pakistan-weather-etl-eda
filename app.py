@@ -9,7 +9,6 @@ import seaborn as sns
 from flask import Flask, render_template, request
 
 import live
-
 app = Flask(__name__)
 DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "weather.db")
 
