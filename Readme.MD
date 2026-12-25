@@ -36,8 +36,8 @@ A Flask page with six tabs: City and date, Trends, Compare cities, Weather vs ai
 
 Note: Open-Meteo needs no key, so `.env` stores its URLs. The OpenWeather key is also in `.env`, which is never uploaded to GitHub.
 ## Contributors
-- Muhammad Ismail Butt 2025-AI-416 
-- Rao Ashir Mehmood 2025-AI-423
-- Muhammad Usharib 2025-AI-394
-- Karam Elahi 2025-AI-413
+- Muhammad Ismail Butt (2025-AI-416)
+- Rao Ashir Mehmood (2025-AI-423)
+- Muhammad Usharib (2025-AI-394)
+- Karam Elahi (2025-AI-413)
 
